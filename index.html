@@ -295,6 +295,126 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
   font-family:'Plus Jakarta Sans',sans-serif;flex-shrink:0}
 
 @media(max-width:380px){.menu-grid{grid-template-columns:1fr 1fr}.sg{grid-template-columns:1fr 1fr}}
+
+/* ══ MENU BARU: SUSUNAN PENGURUS & HASIL RAPAT (tambahan, tidak mengubah gaya lama) ══ */
+.pg-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.pg-btn{padding:8px 14px;background:var(--g);color:#fff;border:none;border-radius:var(--rs);font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+.pg-btn:hover{background:var(--gl)}
+.pg-btn.alt{background:var(--gol);color:var(--gold);border:1.5px solid var(--gold2)}
+.oc-wrap{overflow-x:auto;padding:16px 6px 20px;background:var(--w);border:1px solid var(--b);border-radius:var(--r);box-shadow:var(--sh);-webkit-overflow-scrolling:touch;margin-bottom:12px}
+.oc-inner{display:inline-block;min-width:100%;text-align:center;vertical-align:top}
+.oc-tree ul{padding-top:22px;position:relative;display:flex;justify-content:center;list-style:none;margin:0;padding-left:0}
+.oc-tree li{position:relative;padding:22px 7px 0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.oc-tree li::before,.oc-tree li::after{content:'';position:absolute;top:0;right:50%;border-top:2px solid #9fcfb4;width:50%;height:22px}
+.oc-tree li::after{right:auto;left:50%;border-left:2px solid #9fcfb4}
+.oc-tree li:only-child::before,.oc-tree li:only-child::after{display:none}
+.oc-tree li:only-child{padding-top:0}
+.oc-tree li:first-child::before,.oc-tree li:last-child::after{border:0 none}
+.oc-tree li:last-child::before{border-right:2px solid #9fcfb4;border-radius:0 8px 0 0}
+.oc-tree li:first-child::after{border-radius:8px 0 0 0}
+.oc-tree ul ul::before{content:'';position:absolute;top:0;left:50%;border-left:2px solid #9fcfb4;height:22px}
+.oc-tree>ul{padding-top:0}
+.oc-tree>ul>li{padding-top:0;align-self:flex-start}
+.oc-tree>ul>li::before,.oc-tree>ul>li::after{display:none}
+.oc-tree li:only-child>ul{padding-top:22px}
+.oc-card{background:var(--w);border:1.5px solid var(--gm);border-radius:12px;padding:10px 8px 9px;width:132px;box-shadow:var(--sh);position:relative;z-index:1}
+.oc-card.lv0{border-color:var(--g);background:var(--gp)}
+.oc-av{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--gm);display:block;margin:0 auto 6px;background:var(--gm)}
+.oc-av.ph{display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--g);font-size:20px}
+.oc-nm{font-size:12px;font-weight:700;color:var(--t);line-height:1.25;word-break:break-word}
+.oc-nm.kosong{color:var(--tl);font-weight:600;font-style:italic}
+.oc-jb{font-size:10px;font-weight:700;color:var(--g);text-transform:uppercase;letter-spacing:.3px;margin-top:3px;line-height:1.25;word-break:break-word}
+.oc-kt{font-size:10px;color:var(--tl);margin-top:3px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.oc-ctl{display:flex;gap:3px;justify-content:center;margin-top:7px;flex-wrap:wrap}
+.oc-ctl .bsm{padding:3px 7px;font-size:11px}
+.pg-zoom{display:flex;gap:6px;align-items:center}
+.pg-list-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--b)}
+.pg-list-item:last-child{border-bottom:none}
+.pg-list-av{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--gm);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--g)}
+.rp-item{cursor:pointer;margin-bottom:10px}
+.rp-meta{font-size:11px;color:var(--tl);margin-top:3px}
+.rp-sum{font-size:12.5px;color:var(--tm);margin-top:7px;line-height:1.5}
+.rp-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.rp-txt{white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.65;color:var(--t)}
+.rp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.rp-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--rs);border:1px solid var(--b);cursor:pointer;display:block}
+.rp-file{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--b)}
+.rp-file:last-child{border-bottom:none}
+.rp-thumb{position:relative}
+.rp-thumb button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(192,57,43,.92);color:#fff;font-size:12px;cursor:pointer;line-height:1}
+
+/* ── Kotak jabatan: 1 jabatan = 1 kotak, banyak nama di dalamnya ── */
+.oc-card{width:172px;padding:0;overflow:hidden;border-radius:12px;border:1.5px solid var(--gm);text-align:left}
+.oc-card.lv0{border-color:var(--gold2);background:#fff}
+.oc-hd{background:var(--g);color:#fff;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:8px 9px;line-height:1.3;text-align:center;word-break:break-word}
+.oc-card.lv0 .oc-hd{background:var(--gold)}
+.oc-card.lv2 .oc-hd{background:var(--tm)}
+.oc-bd{padding:9px 9px 10px}
+.oc-nm{text-align:center;font-size:12.5px;font-weight:700;color:var(--t);line-height:1.3;word-break:break-word}
+.oc-kt{text-align:center;border-top:1px dashed var(--b);padding-top:6px;margin-top:8px}
+.oc-ppl .oc-p{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--b)}
+.oc-ppl .oc-p:first-child{border-top:none;padding-top:0}
+.oc-p span{font-size:12px;font-weight:600;color:var(--t);line-height:1.25;word-break:break-word;min-width:0}
+.oc-more{margin-top:6px;text-align:center;font-size:10.5px;font-weight:700;color:var(--g);cursor:pointer;text-decoration:underline}
+.pg-av{border-radius:50%;object-fit:cover;border:1.5px solid var(--gm);flex-shrink:0;background:var(--gm)}
+.pg-av.ph{display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--g)}
+.pg-jab{background:var(--gp);border:1px solid var(--gm);border-radius:var(--rs);padding:10px 12px;margin-bottom:10px}
+.pg-jab-hd{display:flex;align-items:flex-start;gap:8px;margin-bottom:4px}
+.pg-jab-nm{font-weight:700;font-size:13px;color:var(--g);text-transform:uppercase;letter-spacing:.3px}
+.pg-jab .pg-list-item{padding:6px 0}
+.pgo-row{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+/* ── Pengurus v2: bagan bertingkat, tanpa foto ── */
+.pgl0{--lc:#b8820f;--lcl:#e0ac3a;--lcp:#fef6df}
+.pgl1{--lc:#1a6b3c;--lcl:#2d9e5f;--lcp:#edf7f1}
+.pgl2{--lc:#23788a;--lcl:#3aa3b5;--lcp:#e8f5f8}
+.pgl3{--lc:#5a6b8c;--lcl:#8193b3;--lcp:#eef1f7}
+.oc-wrap{background:linear-gradient(180deg,#f4faf6 0,#fff 140px)}
+.oc-title{text-align:center;margin:0 0 20px;font-size:10px;letter-spacing:2.2px;color:var(--tl);font-weight:700}
+.oc-title b{display:block;font-family:'Playfair Display',serif;font-size:17px;letter-spacing:.6px;color:var(--g);margin-top:3px}
+.oc-card.pgl0,.oc-card.pgl1,.oc-card.pgl2,.oc-card.pgl3{width:176px;background:#fff;border:1px solid var(--b);border-radius:14px;overflow:hidden;box-shadow:0 3px 12px rgba(26,107,60,.13)}
+.oc-card.pgl0{border-color:var(--gold2)}
+.oc-card.pgl0 .oc-hd,.oc-card.pgl1 .oc-hd,.oc-card.pgl2 .oc-hd,.oc-card.pgl3 .oc-hd{background:linear-gradient(135deg,var(--lc),var(--lcl));color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.15)}
+.oc-cnt{display:inline-block;min-width:18px;padding:0 5px;margin-left:3px;border-radius:9px;background:rgba(255,255,255,.28);font-size:10px;line-height:17px}
+.oc-one{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pg-av.ph{background:var(--lcp,var(--gm));color:var(--lc,var(--g));border:1.5px solid var(--lcl,var(--gm))}
+.oc-atur{display:block;width:100%;border:none;border-top:1px solid var(--b);background:var(--lcp);color:var(--lc);font:700 11px 'Plus Jakarta Sans',sans-serif;padding:8px;cursor:pointer}
+.oc-atur:active{filter:brightness(.94)}
+.pg-jab.pgl0,.pg-jab.pgl1,.pg-jab.pgl2,.pg-jab.pgl3{background:#fff;border:1px solid var(--b);border-left:5px solid var(--lc)}
+.pg-jab.pgl0 .pg-jab-nm,.pg-jab.pgl1 .pg-jab-nm,.pg-jab.pgl2 .pg-jab-nm,.pg-jab.pgl3 .pg-jab-nm{color:var(--lc)}
+.oc-nm.big{font-size:15.5px;font-weight:800;line-height:1.3;padding:6px 2px 4px;letter-spacing:.2px}
+.pgm-sub{font-size:12.5px;color:var(--tm);margin-bottom:8px;line-height:1.4}
+.pgm-pos{font-size:11.5px;color:var(--tm);background:var(--gp);border-radius:var(--rs);padding:8px 10px;line-height:1.55}
+.pgm-grp{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--tl);margin:14px 0 6px}
+.pgm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pgm-grid.g3{grid-template-columns:repeat(3,1fr)}
+.pgm-b{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 6px;border:1.5px solid var(--gm);background:#fff;color:var(--g);border-radius:var(--rs);font:700 12.5px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.pgm-b:active{background:var(--gp)}
+.pgm-b:disabled{opacity:.35;cursor:not-allowed}
+.pgm-b.red{color:var(--red);border-color:#f3c9c4;background:var(--rl)}
+.pgm-hint{font-size:11px;color:var(--tl);margin-top:8px;line-height:1.5}
+/* ── Pengurus v3: baris per tingkat, tanpa inisial ── */
+.oc-inner{position:relative}
+.oc-lines{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+.oc-rows{display:flex;flex-direction:column;gap:44px;padding:0 8px 4px}
+.oc-row{display:flex;justify-content:center;align-items:flex-start;gap:16px;flex-wrap:nowrap}
+.oc-row .oc-card{flex:0 0 auto}
+.oc-ppl .oc-p{justify-content:center;text-align:center;gap:0}
+.pg-lvh{font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--tl);margin:14px 0 6px}
+.pg-lvh:first-child{margin-top:0}
+/* ── Pengurus v4: garis per tingkat, nama >3 berkolom ── */
+.oc-title{margin-bottom:36px}
+.oc-rows{gap:60px}
+.oc-card.wide{width:auto;min-width:176px}
+.oc-ppl.multi{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-auto-columns:minmax(124px,auto)}
+.oc-ppl.multi .oc-p{border-top:1px solid var(--b);padding:7px 10px}
+.oc-ppl.multi .oc-p:nth-child(3n+1){border-top:none}
+.oc-ppl.multi .oc-p:nth-child(n+4){border-left:1px solid var(--b)}
+.oc-ppl.multi .oc-p span{white-space:nowrap}
+.pg-dn.multi{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-auto-columns:minmax(130px,1fr);column-gap:14px;overflow-x:auto}
+.pg-dn.multi .pg-list-item{border-bottom:1px solid var(--b)}
+/* ── Pengurus v5: skala pakai transform ── */
+.oc-sizer{position:relative}
+.oc-inner{display:block;min-width:0;position:relative}
 </style>
 </head>
 <body>
@@ -616,6 +736,8 @@ function _normMEM(){
   if(!Array.isArray(MEM.absen))          MEM.absen=[];
   if(!Array.isArray(MEM.daftarKelompok)) MEM.daftarKelompok=[];
   if(!Array.isArray(MEM.kegiatan))        MEM.kegiatan=[];
+  if(!Array.isArray(MEM.pengurus))        MEM.pengurus=[];
+  if(!Array.isArray(MEM.rapat))           MEM.rapat=[];
   if(!MEM.rekapEdit)                     MEM.rekapEdit={};
   // Migrasi: data lama cuma punya MEM.nominal tunggal (tanpa histori) →
   // dibuatkan 1 entri histori berlaku sejak 2000-01-01 (efeknya: transparan,
@@ -643,7 +765,9 @@ const MEM_FIELD_PATH = {
   rekapEdit:      'jmpData/rekapEdit',
   absen:          'jmpData/absen',
   daftarKelompok: 'jmpData/daftarKelompok',
-  kegiatan:       'jmpData/kegiatan'
+  kegiatan:       'jmpData/kegiatan',
+  pengurus:       'jmpData/pengurus',
+  rapat:          'jmpData/rapat'
 };
 const MEM_FIELD_GET = {
   users:          ()=>MEM.users,
@@ -656,7 +780,9 @@ const MEM_FIELD_GET = {
   rekapEdit:      ()=>MEM.rekapEdit||{},
   absen:          ()=>MEM.absen||[],
   daftarKelompok: ()=>MEM.daftarKelompok||[],
-  kegiatan:       ()=>MEM.kegiatan||[]
+  kegiatan:       ()=>MEM.kegiatan||[],
+  pengurus:       ()=>MEM.pengurus||[],
+  rapat:          ()=>MEM.rapat||[]
 };
 // saveMEM(fields): kirim HANYA field yang berubah, misal saveMEM(['warga']).
 // Kalau dipanggil tanpa argumen (saveMEM()), tetap kirim semua field seperti
@@ -1483,11 +1609,11 @@ function go(page, _fromPop){
   if(!_fromPop){
     history.pushState({page}, '', '#'+page);
   }
-  ({home:pgHome,scan:pgScan,rekap:pgRekap,tunggakan:pgTunggakan,riwayatTunggakan:pgRiwayatTunggakan,warga:pgWarga,admin:pgAdmin,riwayat:pgRiwayat,riwayatScan:pgRiwayatScan,kas:pgKas,kasUmum:pgKasUmum,kasJimpitan:pgKasJimpitan,rekapJimpitan:pgRekapJimpitan,absen:pgAbsen,absenIsi:pgAbsenIsi,rekapAbsen:pgRekapAbsen,kelolaAkun:pgKelolaAkun,daftarKelompok:pgDaftarKelompok,kegiatan:pgKegiatan,kegiatanDetail:pgKegiatanDetail})[page]?.();
+  ({home:pgHome,scan:pgScan,rekap:pgRekap,tunggakan:pgTunggakan,riwayatTunggakan:pgRiwayatTunggakan,warga:pgWarga,admin:pgAdmin,riwayat:pgRiwayat,riwayatScan:pgRiwayatScan,kas:pgKas,kasUmum:pgKasUmum,kasJimpitan:pgKasJimpitan,rekapJimpitan:pgRekapJimpitan,absen:pgAbsen,absenIsi:pgAbsenIsi,rekapAbsen:pgRekapAbsen,kelolaAkun:pgKelolaAkun,daftarKelompok:pgDaftarKelompok,kegiatan:pgKegiatan,kegiatanDetail:pgKegiatanDetail,pengurus:pgPengurus,rapat:pgRapat,rapatDetail:pgRapatDetail})[page]?.();
 }
 
 // Map halaman ke tujuan back
-const _PAGE_BACK={scan:'home',rekap:'home',tunggakan:'home',riwayatTunggakan:'tunggakan',warga:'home',riwayatScan:'home',riwayat:'home',admin:'home',kas:'home',kasUmum:'kas',kasJimpitan:'kas',rekapJimpitan:'kas',absen:'home',absenIsi:'absen',rekapAbsen:'absen',kelolaAkun:'home',daftarKelompok:'absen',kegiatan:'home',kegiatanDetail:'kegiatan'};
+const _PAGE_BACK={scan:'home',rekap:'home',tunggakan:'home',riwayatTunggakan:'tunggakan',warga:'home',riwayatScan:'home',riwayat:'home',admin:'home',kas:'home',kasUmum:'kas',kasJimpitan:'kas',rekapJimpitan:'kas',absen:'home',absenIsi:'absen',rekapAbsen:'absen',kelolaAkun:'home',daftarKelompok:'absen',kegiatan:'home',kegiatanDetail:'kegiatan',pengurus:'home',rapat:'home',rapatDetail:'rapat'};
 
 // Tangkap tombol back HP / browser
 window.addEventListener('popstate', e=>{
@@ -1677,7 +1803,7 @@ function pgHome(){
         </div>`).join('')}
       </div>
     </div>`:''}
-    ${menuHTML}`;
+    ${_pgMenuBaru(menuHTML)}`;
 }
 
 // ── SCAN ─────────────────────────────────────────────────────
@@ -6149,6 +6275,445 @@ function _wwdHapusWeek(wid,weekKey){
 }
 
 
+
+
+// ════════════════════════════════════════════════════════════
+// MENU BARU: SUSUNAN PENGURUS & HASIL RAPAT  (tambahan — fitur lama tidak diubah)
+// Data: MEM.pengurus & MEM.rapat (jmpData/pengurus, jmpData/rapat)
+// Hasil Rapat: hanya judul, tanggal, tempat, dan teks hasil rapat (tanpa upload).
+// ════════════════════════════════════════════════════════════
+function _pgE(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// Cek admin dengan memverifikasi ulang ke data user (bukan cuma percaya sessionStorage)
+function _pgIsAdmin(){
+  if(!CU) return false;
+  const u=(MEM.users||[]).find(x=>x.id===CU.id&&x.username===CU.username&&x.password===CU.password);
+  return !!u && u.role==='admin';
+}
+function _pgNewId(p){ return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function _pgTgl(t){
+  if(!t||!/^\d{4}-\d{2}-\d{2}$/.test(t)) return t||'';
+  return new Date(t+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+}
+function _pgToday(){ const d=new Date(),p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+function _pgEnsureModals(){
+  if(document.getElementById('moPengurus')) return;
+  const d=document.createElement('div');
+  d.innerHTML=`<div class="mo" id="moPengurus"><div class="md" id="moPengurusBody"></div></div>
+  <div class="mo" id="moRapat"><div class="md" id="moRapatBody"></div></div>`;
+  while(d.firstChild) document.body.appendChild(d.firstChild);
+}
+
+// ── Menu di beranda (disisipkan ke grid menu yang sudah ada, semua role) ──
+function _pgMenuBaru(html){
+  const extra=`
+    <div class="menu-card" onclick="go('pengurus')">
+      <span class="mc-icon">🏛️</span><span class="mc-label">Susunan Pengurus</span><span class="mc-sub">Struktur organisasi</span>
+    </div>
+    <div class="menu-card" onclick="go('rapat')">
+      <span class="mc-icon">📑</span><span class="mc-label">Hasil Rapat</span><span class="mc-sub">Keputusan & dokumentasi</span>
+    </div>`;
+  const i=html.lastIndexOf('</div>');
+  return i<0 ? html+`<div class="menu-grid">${extra}</div>` : html.slice(0,i)+extra+html.slice(i);
+}
+
+// ════════════════ SUSUNAN PENGURUS (tingkat diatur lewat form Edit; tingkat sama = sejajar + garis samping; >3 nama = kolom ke kanan) ════════════════
+let _pgView='bagan', _pgZoom=1, _pgForm=null;
+const _PG_MAX_TINGKAT=10;
+function _pgList(){ if(!Array.isArray(MEM.pengurus)) MEM.pengurus=[]; return MEM.pengurus; }
+// Daftar nama dalam satu jabatan (kompatibel dengan data lama: 1 nama per jabatan). Foto sudah tidak dipakai.
+function _pgOrang(n){
+  if(Array.isArray(n.orang)) return n.orang.filter(o=>o&&o.nama).map(o=>({nama:o.nama}));
+  return n.nama ? [{nama:n.nama}] : [];
+}
+function _pgKids(pid){
+  const all=_pgList(), ids=new Set(all.map(x=>x.id));
+  return all.filter(x=>{ const p=x.parentId||''; return pid ? p===pid : (!p || !ids.has(p)); })
+            .sort((a,b)=>(a.urut||0)-(b.urut||0));
+}
+function _pgParentOf(n){ return n.parentId ? (_pgList().find(x=>x.id===n.parentId)||null) : null; }
+
+// Tingkat tiap jabatan + susunan baris.
+// Tingkat = n.tingkat (diatur di form Edit). Data lama yang belum punya tingkat: 1 tingkat di bawah atasannya (parentId lama), atau 1 bila tanpa atasan.
+// Urutan dalam satu baris = n.pos; kalau belum ada, ikut urutan data lama.
+function _pgLevels(){
+  const all=_pgList(), byId=new Map(all.map(x=>[x.id,x])), memo=new Map();
+  function lv(n,g){
+    if(memo.has(n.id)) return memo.get(n.id);
+    if(g>40) return 1;
+    let v;
+    if(n.tingkat>0) v=n.tingkat|0;
+    else { const p=n.parentId&&byId.get(n.parentId); v=p?lv(p,g+1)+1:1; }
+    v=Math.min(_PG_MAX_TINGKAT,Math.max(1,v)); memo.set(n.id,v); return v;
+  }
+  const order=new Map(); let c=0;
+  (function walk(pid,seen){ _pgKids(pid).forEach(k=>{ if(seen.has(k.id)) return; order.set(k.id,c++); const s2=new Set(seen); s2.add(k.id); walk(k.id,s2); }); })('',new Set());
+  all.forEach(n=>{ if(!order.has(n.id)) order.set(n.id,c++); });
+  const levelOf=new Map(), rows=new Map();
+  all.forEach(n=>{ const v=lv(n,0); levelOf.set(n.id,v); if(!rows.has(v)) rows.set(v,[]); rows.get(v).push(n); });
+  rows.forEach(r=>r.sort((a,b)=>{
+    const pa=(typeof a.pos==='number')?a.pos:Infinity, pb=(typeof b.pos==='number')?b.pos:Infinity;
+    return pa!==pb ? (pa<pb?-1:1) : order.get(a.id)-order.get(b.id);
+  }));
+  return {lv:levelOf, rows};
+}
+// Kunci urutan semua baris & jadikan tingkat eksplisit (supaya tidak berubah sendiri)
+function _pgFreezeAll(){
+  const L=_pgLevels();
+  _pgList().forEach(n=>{ if(!(n.tingkat>0)) n.tingkat=L.lv.get(n.id)||1; });
+  L.rows.forEach(r=>r.forEach((x,k)=>x.pos=k));
+}
+
+function pgPengurus(){
+  curPage='pengurus'; _pgEnsureModals();
+  if(!window._pgRz){ window._pgRz=1; window.addEventListener('resize',()=>{ if(curPage==='pengurus'&&_pgView==='bagan') _pgLayout(); }); }
+  const adm=_pgIsAdmin();
+  // Sekali saja: data lama dijadikan tingkat eksplisit supaya susunannya tidak berubah-ubah
+  if(adm && isOnline && _pgList().some(n=>!(n.tingkat>0) || typeof n.pos!=='number')){ _pgFreezeAll(); saveMEM(['pengurus']); }
+  document.getElementById('MC').innerHTML=`
+    <button class="back-btn" onclick="go('home')">← Beranda</button>
+    <div class="pg-bar">
+      <div class="ct" style="margin:0">🏛️ Susunan Pengurus</div>
+      ${adm?`<button class="pg-btn" onclick="_pgOpenForm(null)">+ Jabatan</button>`:''}
+    </div>
+    <div class="pg-bar">
+      <div class="fr" style="margin:0">
+        <button class="fp ${_pgView==='bagan'?'active':''}" onclick="_pgSetView('bagan')">🗂️ Bagan</button>
+        <button class="fp ${_pgView==='daftar'?'active':''}" onclick="_pgSetView('daftar')">📋 Daftar</button>
+      </div>
+      ${_pgView==='bagan'?`<div class="pg-zoom"><button class="bsm bsm-g" onclick="_pgSetZoom(-0.15)">A−</button><button class="bsm bsm-g" onclick="_pgSetZoom(0.15)">A+</button><button class="bsm bsm-g" onclick="_pgFit()">⤢ Pas</button></div>`:''}
+    </div>
+    <div id="pgBody"></div>`;
+  _pgBuild();
+}
+function _pgSetView(v){ _pgView=v; pgPengurus(); }
+function _pgSetZoom(d){ _pgZoom=Math.min(1.4,Math.max(0.3,Math.round((_pgZoom+d)*100)/100)); _pgLayout(); }
+// Titik tengah baris: kotak paling tengah (jumlah ganjil) atau celah di antara dua kotak tengah (jumlah genap)
+function _pgTrunkX(cs){
+  const n=cs.length;
+  if(n%2===1){ const c=cs[(n-1)/2]; return c.offsetLeft+c.offsetWidth/2; }
+  const a=cs[n/2-1], b=cs[n/2]; return (a.offsetLeft+a.offsetWidth+b.offsetLeft)/2;
+}
+// Ukur lebar asli bagan (tanpa skala) + sejajarkan titik tengah tiap baris ke sumbu yang sama
+function _pgMeasure(inner){
+  inner.style.transform='none'; inner.style.width='max-content';
+  const rows=[...inner.querySelectorAll('.oc-row')];
+  rows.forEach(r=>{ r.style.paddingLeft=''; r.style.paddingRight=''; });
+  rows.forEach(r=>{
+    const cs=[...r.querySelectorAll('.oc-card')]; if(!cs.length) return;
+    const f=cs[0], l=cs[cs.length-1];
+    const dl=(f.offsetLeft+l.offsetLeft+l.offsetWidth)/2-_pgTrunkX(cs);
+    if(dl>0.5) r.style.paddingLeft=(2*dl)+'px'; else if(dl<-0.5) r.style.paddingRight=(-2*dl)+'px';
+  });
+  return inner.offsetWidth;
+}
+// Skala bagan pakai transform (bukan CSS zoom) supaya posisi kotak & garis selalu satu skala
+function _pgLayout(){
+  const wrap=document.getElementById('pgWrap'), sizer=document.getElementById('pgSizer'), inner=document.getElementById('pgInner');
+  if(!wrap||!sizer||!inner) return;
+  const z=_pgZoom, avail=Math.max(0,wrap.clientWidth-12);
+  const nat=_pgMeasure(inner), w=Math.max(nat,avail/z);
+  inner.style.width=w+'px';
+  inner.style.transformOrigin='0 0'; inner.style.transform='scale('+z+')';
+  sizer.style.width=(w*z)+'px'; sizer.style.height=(inner.offsetHeight*z)+'px';
+  _pgDrawLines();
+}
+// Sesuaikan skala supaya seluruh bagan muat di lebar layar
+function _pgFit(){
+  const wrap=document.getElementById('pgWrap'), inner=document.getElementById('pgInner'); if(!wrap||!inner) return;
+  const nat=_pgMeasure(inner), have=Math.max(0,wrap.clientWidth-12);
+  _pgZoom=nat>have ? Math.max(0.3,Math.floor(have/nat*100)/100) : 1;
+  _pgLayout();
+}
+
+function _pgNamaHTML(ppl,cls){
+  // 1–3 nama: tersusun ke bawah. Lebih dari 3 nama: kolom ke kanan, tiap kolom 3 nama.
+  return `<div class="oc-ppl${ppl.length>3?' multi':''}">${ppl.map(o=>`<div class="oc-p ${cls||''}"><span>${_pgE(o.nama)}</span></div>`).join('')}</div>`;
+}
+function _pgCard(n,lvl){
+  const adm=_pgIsAdmin(), ppl=_pgOrang(n), L=Math.min(lvl,3);
+  let body;
+  if(ppl.length===0) body=`<div class="oc-nm kosong">(Belum diisi)</div>`;
+  else if(ppl.length===1) body=`<div class="oc-one"><div class="oc-nm big">${_pgE(ppl[0].nama)}</div></div>`;
+  else body=_pgNamaHTML(ppl);
+  return `<div class="oc-card pgl${L}${ppl.length>3?' wide':''}" data-id="${n.id}">
+    <div class="oc-hd">${_pgE(n.jabatan)}</div>
+    <div class="oc-bd">
+      ${body}
+      ${n.ket?`<div class="oc-kt">${_pgE(n.ket)}</div>`:''}
+    </div>
+    ${adm?`<button type="button" class="oc-atur" onclick="_pgOpenForm('${n.id}')">✏️ Edit</button>`:''}
+  </div>`;
+}
+function _pgRowsHTML(){
+  const L=_pgLevels(), lvls=[...L.rows.keys()].sort((a,b)=>a-b);
+  return lvls.map(l=>`<div class="oc-row">${L.rows.get(l).map(n=>_pgCard(n,l-1)).join('')}</div>`).join('');
+}
+// Garis: kotak satu tingkat dihubungkan garis menyamping di atasnya; antar tingkat hanya SATU garis lurus di titik tengah
+function _pgDrawLines(){
+  const inner=document.getElementById('pgInner'), svg=document.getElementById('pgLines'); if(!inner||!svg) return;
+  svg.setAttribute('width',inner.offsetWidth); svg.setAttribute('height',inner.offsetHeight);
+  const rows=[...inner.querySelectorAll('.oc-row')];
+  let d='', prev=null;
+  rows.forEach(row=>{
+    const cs=[...row.querySelectorAll('.oc-card')]; if(!cs.length) return;
+    const xs=cs.map(c=>c.offsetLeft+c.offsetWidth/2);
+    const x1=Math.min(...xs), x2=Math.max(...xs);
+    const top=Math.min(...cs.map(c=>c.offsetTop)), bot=Math.max(...cs.map(c=>c.offsetTop+c.offsetHeight));
+    const multi=cs.length>1, inY=multi?top-16:top, tx=_pgTrunkX(cs);
+    if(multi){
+      d+=`M${x1} ${inY}H${x2}`;
+      cs.forEach((c,i)=>{ d+=`M${xs[i]} ${inY}V${c.offsetTop}`; });
+    }
+    if(prev){ const my=(prev.bot+inY)/2; d+=`M${prev.tx} ${prev.startY}V${my}H${tx}V${inY}`; }
+    prev={tx,startY:inY,bot};
+  });
+  svg.innerHTML=`<path d="${d}" fill="none" stroke="#7fbf9c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+function _pgListHTML(){
+  const L=_pgLevels(), lvls=[...L.rows.keys()].sort((a,b)=>a-b), adm=_pgIsAdmin();
+  return lvls.map(l=>`<div class="pg-lvh">Tingkat ${l}</div>`+L.rows.get(l).map(n=>{
+    const ppl=_pgOrang(n);
+    return `<div class="pg-jab pgl${Math.min(l-1,3)}">
+      <div class="pg-jab-hd"><div style="flex:1;min-width:0"><span class="pg-jab-nm">${_pgE(n.jabatan)}</span>${n.ket?`<div class="ws">${_pgE(n.ket)}</div>`:''}</div>
+        ${adm?`<button type="button" class="bsm bsm-g" onclick="_pgOpenForm('${n.id}')">✏️ Edit</button>`:''}</div>
+      ${ppl.length?`<div class="pg-dn${ppl.length>3?' multi':''}">${ppl.map(o=>`<div class="pg-list-item"><div class="wn">${_pgE(o.nama)}</div></div>`).join('')}</div>`:'<div class="ws" style="padding:6px 0;font-style:italic">(Belum diisi)</div>'}
+    </div>`;
+  }).join('')).join('');
+}
+function _pgBuild(){
+  const el=document.getElementById('pgBody'); if(!el) return;
+  if(!_pgList().length){
+    el.innerHTML=`<div class="cd"><div class="empty"><div class="ei">🏛️</div>Susunan pengurus belum diisi${_pgIsAdmin()?'<br><span style="font-size:12px">Mulai dengan menekan “+ Jabatan”.</span>':''}</div></div>`;
+    return;
+  }
+  if(_pgView==='bagan'){
+    el.innerHTML=`<div class="oc-wrap" id="pgWrap"><div class="oc-sizer" id="pgSizer"><div class="oc-inner" id="pgInner">
+        <svg class="oc-lines" id="pgLines" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="oc-title">STRUKTUR ORGANISASI<b>KARANG TARUNA ANKER</b></div>
+        <div class="oc-rows">${_pgRowsHTML()}</div></div></div></div>
+      <div style="font-size:11px;color:var(--tl);text-align:center">Geser ke samping untuk melihat seluruh bagan • A−/A+ atau ⤢ Pas untuk mengatur ukuran${_pgIsAdmin()?' • Ketuk “Edit” pada kotak untuk mengubah jabatan, tingkat, dan nama':''}</div>`;
+    _pgLayout(); requestAnimationFrame(_pgLayout);
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(_pgLayout);
+  } else {
+    el.innerHTML=`<div class="cd">${_pgListHTML()}</div>`;
+  }
+}
+
+function _pgCommit(){
+  if(!isOnline){ showToast('❌ Tidak ada koneksi — perubahan tidak disimpan'); return false; }
+  saveMEM(['pengurus']); return true;
+}
+function _pgDelete(id){
+  if(!_pgIsAdmin()){ showToast('❌ Hanya admin yang boleh menghapus'); return; }
+  const n=_pgList().find(x=>x.id===id); if(!n) return;
+  const k=_pgOrang(n).length;
+  if(!confirm('Hapus jabatan "'+n.jabatan+'"'+(k?' beserta '+k+' nama di dalamnya':'')+'?')) return;
+  const old=MEM.pengurus; MEM.pengurus=old.filter(x=>x.id!==id);
+  if(!_pgCommit()){ MEM.pengurus=old; return; }
+  closeModal('moPengurus'); showToast('🗑️ Dihapus'); _pgBuild();
+}
+function _pgOpenForm(id){
+  if(!_pgIsAdmin()){ showToast('❌ Hanya admin yang boleh mengubah'); return; }
+  _pgEnsureModals();
+  const n=id?_pgList().find(x=>x.id===id):null;
+  _pgForm={id:n?n.id:null, orang:n?_pgOrang(n).map(o=>({nama:o.nama})):[{nama:''}]};
+  const L=_pgLevels();
+  const cur=n ? L.lv.get(n.id) : (_pgList().length ? Math.max(...L.lv.values()) : 1);
+  const tOpts=[]; for(let t=1;t<=_PG_MAX_TINGKAT;t++) tOpts.push(`<option value="${t}" ${t===cur?'selected':''}>Tingkat ${t}</option>`);
+  document.getElementById('moPengurusBody').innerHTML=`
+    <div class="mt2">${n?'✏️ Edit':'➕ Tambah'} Jabatan</div>
+    <div class="fg"><label>Nama Jabatan</label><input id="pg_jab" class="fi" maxlength="60" placeholder="cth: Pembina, Ketua, Sekretaris, Seksi Humas..." value="${_pgE(n?n.jabatan:'')}"></div>
+    <div class="fg" style="margin-top:10px"><label>Tingkat</label>
+      <select id="pg_tingkat" class="fi">${tOpts.join('')}</select>
+      <div style="font-size:11px;color:var(--tl);margin-top:4px">Tingkat 1 paling atas. Jabatan dengan tingkat yang sama tampil sejajar dalam satu baris dan dihubungkan garis.</div>
+    </div>
+    <div class="fg" style="margin-top:10px"><label>Nama Pengurus di Jabatan Ini</label>
+      <div id="pgOrangList"></div>
+      <button type="button" class="pg-btn alt" style="margin-top:6px;width:100%" onclick="_pgAddOrang()">+ Tambah nama</button>
+      <div style="font-size:11px;color:var(--tl);margin-top:4px">Satu jabatan bisa diisi banyak nama. Kalau lebih dari 3 nama, tampil berkolom ke kanan.</div>
+    </div>
+    <div class="fg" style="margin-top:10px"><label>Keterangan jabatan (opsional)</label><textarea id="pg_ket" class="fi" rows="2" maxlength="300" placeholder="Deskripsi singkat">${_pgE(n?n.ket:'')}</textarea></div>
+    ${n?`<button type="button" class="pgm-b red" style="width:100%;margin-top:12px" onclick="_pgDelete('${n.id}')">🗑️ Hapus jabatan ini</button>`:''}
+    <div class="mbr"><button class="bca" onclick="closeModal('moPengurus')">Batal</button><button class="bco" onclick="_pgSaveForm()">Simpan</button></div>`;
+  _pgRenderOrang(); openModal('moPengurus');
+}
+function _pgRenderOrang(focusLast){
+  const el=document.getElementById('pgOrangList'); if(!el||!_pgForm) return;
+  el.innerHTML=_pgForm.orang.map((o,i)=>`<div class="pgo-row">
+    <input class="fi" maxlength="80" placeholder="Nama lengkap" value="${_pgE(o.nama)}" oninput="_pgForm.orang[${i}].nama=this.value" style="margin:0">
+    <button type="button" class="bsm bsm-r" title="Hapus nama" onclick="_pgForm.orang.splice(${i},1);_pgRenderOrang()">✕</button>
+  </div>`).join('');
+  if(focusLast){ const ins=el.querySelectorAll('input.fi'); if(ins.length) ins[ins.length-1].focus(); }
+}
+function _pgAddOrang(){ if(_pgForm.orang.length>=60){ showToast('⚠️ Maksimal 60 nama per jabatan'); return; } _pgForm.orang.push({nama:''}); _pgRenderOrang(true); }
+function _pgSaveForm(){
+  if(!_pgIsAdmin()){ showToast('❌ Hanya admin yang boleh mengubah'); return; }
+  const g=i=>document.getElementById(i).value.trim();
+  const jab=g('pg_jab'), ket=g('pg_ket');
+  const tingkat=Math.min(_PG_MAX_TINGKAT,Math.max(1,parseInt(document.getElementById('pg_tingkat').value,10)||1));
+  const orang=_pgForm.orang.map(o=>({nama:(o.nama||'').trim()})).filter(o=>o.nama);
+  if(!jab){ showToast('❌ Nama jabatan wajib diisi'); return; }
+  if(jab.length>60||ket.length>300||orang.some(o=>o.nama.length>80)){ showToast('❌ Teks terlalu panjang'); return; }
+  const before=JSON.stringify(MEM.pengurus||[]);
+  _pgFreezeAll();   // kunci susunan sekarang dulu
+  if(_pgForm.id){
+    const n=_pgList().find(x=>x.id===_pgForm.id); if(!n){ MEM.pengurus=JSON.parse(before); return; }
+    const berubah=(n.tingkat!==tingkat);
+    n.jabatan=jab; n.ket=ket; n.orang=orang; n.tingkat=tingkat; n.parentId=''; delete n.nama; delete n.foto;
+    if(berubah) n.pos=1e9;   // pindah tingkat → taruh di ujung kanan baris barunya
+  } else {
+    _pgList().push({id:_pgNewId('PG'),jabatan:jab,ket:ket,orang:orang,parentId:'',tingkat:tingkat,urut:_pgList().length,pos:1e9});
+  }
+  _pgFreezeAll();
+  if(!_pgCommit()){ MEM.pengurus=JSON.parse(before); return; }
+  closeModal('moPengurus'); showToast('✅ Tersimpan'); _pgBuild();
+}
+
+// ════════════════ HASIL RAPAT (judul, tanggal, tempat, hasil rapat) ════════════════
+let _rpId=null, _rpEditId=null;
+function _rpList(){ if(!Array.isArray(MEM.rapat)) MEM.rapat=[]; return MEM.rapat; }
+function _rpTeks(r){ return r.hasil!=null ? r.hasil : [r.ringkasan,r.keputusan].filter(Boolean).join('\n\n'); }
+// Format teks agar rapi: baris bernomor / berpoin jadi daftar, baris lain jadi paragraf
+function _rpFormat(t){
+  const lines=String(t||'').replace(/\r/g,'').split('\n'); let out='', buf=[];
+  const flush=()=>{ if(buf.length){ out+='<p style="margin:0 0 10px">'+buf.join('<br>')+'</p>'; buf=[]; } };
+  lines.forEach(l=>{
+    const m=l.match(/^\s*(\d+[.)]|[-•*])\s+(.*)$/);
+    if(m){ flush(); out+=`<div style="display:flex;gap:8px;margin:0 0 7px"><span style="font-weight:700;color:var(--g);min-width:20px">${_pgE(/\d/.test(m[1])?m[1]:'•')}</span><span style="flex:1;min-width:0">${_pgE(m[2])}</span></div>`; }
+    else if(!l.trim()) flush();
+    else buf.push(_pgE(l.trim()));
+  });
+  flush(); return out;
+}
+function pgRapat(){
+  curPage='rapat'; _pgEnsureModals();
+  document.getElementById('MC').innerHTML=`
+    <button class="back-btn" onclick="go('home')">← Beranda</button>
+    <div class="pg-bar">
+      <div class="ct" style="margin:0">📑 Hasil Rapat</div>
+      ${_pgIsAdmin()?`<button class="pg-btn" onclick="_rpOpenForm(null)">+ Baru</button>`:''}
+    </div>
+    <input id="rpQ" class="si" placeholder="🔍 Cari judul / tempat rapat..." oninput="_debounce('rpq',_rpBuildList,250)">
+    <div id="rpList"></div>`;
+  _rpBuildList();
+}
+function _rpBuildList(){
+  const el=document.getElementById('rpList'); if(!el) return;
+  const q=((document.getElementById('rpQ')||{}).value||'').toLowerCase().trim();
+  let list=[..._rpList()].sort((a,b)=>(b.tanggal||'').localeCompare(a.tanggal||''));
+  if(q) list=list.filter(r=>((r.judul||'')+' '+(r.tempat||'')).toLowerCase().includes(q));
+  if(!list.length){ el.innerHTML=`<div class="cd"><div class="empty"><div class="ei">📑</div>${q?'Tidak ditemukan':'Belum ada hasil rapat'}</div></div>`; return; }
+  const adm=_pgIsAdmin();
+  el.innerHTML=list.map(r=>{ const t=_rpTeks(r).replace(/\s+/g,' ').trim();
+    return `<div class="cd rp-item" onclick="_rpBuka('${r.id}')">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+      <div style="font-weight:700;font-size:15px;color:var(--g)">${_pgE(r.judul)}</div>
+      <div style="display:flex;gap:5px" onclick="event.stopPropagation()"><button class="bsm bsm-g" title="Simpan sebagai gambar" onclick="_rpSimpanGambar('${r.id}',this)">🖼️</button>${adm?`<button class="bsm bsm-o" onclick="_rpOpenForm('${r.id}')">✏️</button><button class="bsm bsm-r" onclick="_rpDelete('${r.id}')">🗑️</button>`:''}</div>
+    </div>
+    <div class="rp-meta">📅 ${_pgE(_pgTgl(r.tanggal))}${r.tempat?' • 📍 '+_pgE(r.tempat):''}</div>
+    ${t?`<div class="rp-sum">${_pgE(t.length>140?t.slice(0,140)+'…':t)}</div>`:''}
+  </div>`; }).join('');
+}
+function _rpBuka(id){ _rpId=id; go('rapatDetail'); }
+function pgRapatDetail(){
+  const r=_rpList().find(x=>x.id===_rpId);
+  if(!r){ go('rapat'); return; }
+  curPage='rapatDetail'; _pgEnsureModals();
+  const adm=_pgIsAdmin(), t=_rpTeks(r);
+  document.getElementById('MC').innerHTML=`
+    <button class="back-btn" onclick="go('rapat')">← Hasil Rapat</button>
+    <div class="cd">
+      <div class="ct" style="margin-bottom:8px;font-size:19px">${_pgE(r.judul)}</div>
+      <div class="minfo" style="margin-bottom:14px">
+        <div class="mrow"><span class="mlb">📅 Tanggal</span><span class="mvl">${_pgE(_pgTgl(r.tanggal))}</span></div>
+        ${r.tempat?`<div class="mrow"><span class="mlb">📍 Tempat</span><span class="mvl" style="text-align:right">${_pgE(r.tempat)}</span></div>`:''}
+      </div>
+      <div class="sec">Hasil Rapat</div>
+      <div class="rp-txt">${t?_rpFormat(t):'<span style="color:var(--tl)">Belum ada isi.</span>'}</div>
+      <div style="display:flex;gap:6px;margin-top:14px;flex-wrap:wrap"><button class="bsm bsm-g" onclick="_rpSimpanGambar('${r.id}',this)">🖼️ Simpan Gambar</button>${adm?`<button class="bsm bsm-o" onclick="_rpOpenForm('${r.id}')">✏️ Edit</button><button class="bsm bsm-r" onclick="_rpDelete('${r.id}',true)">🗑️ Hapus</button>`:''}</div>
+    </div>`;
+}
+function _rpOpenForm(id){
+  if(!_pgIsAdmin()){ showToast('❌ Hanya admin yang boleh mengubah'); return; }
+  _pgEnsureModals();
+  const r=id?_rpList().find(x=>x.id===id):null; _rpEditId=r?r.id:null;
+  document.getElementById('moRapatBody').innerHTML=`
+    <div class="mt2">${r?'✏️ Edit':'➕ Tambah'} Hasil Rapat</div>
+    <div class="fg"><label>Judul Rapat</label><input id="rp_judul" class="fi" maxlength="120" placeholder="cth: Rapat Bulanan Oktober" value="${_pgE(r?r.judul:'')}"></div>
+    <div class="fg" style="margin-top:10px"><label>Tanggal</label><input id="rp_tgl" class="fi" type="date" value="${_pgE(r?r.tanggal:_pgToday())}"></div>
+    <div class="fg" style="margin-top:10px"><label>Tempat</label><input id="rp_tmp" class="fi" maxlength="120" placeholder="Tempat rapat" value="${_pgE(r?r.tempat:'')}"></div>
+    <div class="fg" style="margin-top:10px"><label>Hasil Rapat</label>
+      <textarea id="rp_hasil" class="fi" rows="9" maxlength="8000" placeholder="Tulis hasil rapat. Agar rapi, tulis satu poin per baris diawali 1. 2. 3. atau tanda -">${_pgE(r?_rpTeks(r):'')}</textarea>
+      <div style="font-size:11px;color:var(--tl);margin-top:4px">Baris yang diawali angka (1.) atau tanda “-” otomatis tampil sebagai daftar.</div>
+    </div>
+    <div class="mbr"><button class="bca" onclick="closeModal('moRapat')">Batal</button><button class="bco" onclick="_rpSave()">Simpan</button></div>`;
+  openModal('moRapat');
+}
+function _rpSave(){
+  if(!_pgIsAdmin()){ showToast('❌ Hanya admin yang boleh mengubah'); return; }
+  if(!isOnline){ showToast('❌ Tidak ada koneksi — perubahan tidak disimpan'); return; }
+  const g=i=>document.getElementById(i).value.trim();
+  const judul=g('rp_judul'), tanggal=g('rp_tgl'), tempat=g('rp_tmp'), hasil=g('rp_hasil');
+  if(!judul){ showToast('❌ Judul rapat wajib diisi'); return; }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)){ showToast('❌ Tanggal rapat wajib diisi'); return; }
+  if(judul.length>120||tempat.length>120||hasil.length>8000){ showToast('❌ Teks terlalu panjang'); return; }
+  const L=_rpList(), before=JSON.stringify(L), id=_rpEditId||_pgNewId('RP');
+  const data={id:id,judul:judul,tanggal:tanggal,tempat:tempat,hasil:hasil};
+  const ix=L.findIndex(x=>x.id===id);
+  if(ix>=0){ const o={...L[ix]}; delete o.ringkasan; delete o.keputusan; delete o.nFoto; delete o.nLamp; L[ix]={...o,...data}; } else L.push(data);
+  saveMEM(['rapat']);
+  closeModal('moRapat'); showToast('✅ Hasil rapat tersimpan');
+  if(curPage==='rapatDetail') pgRapatDetail(); else _rpBuildList();
+}
+function _rpDelete(id,fromDetail){
+  if(!_pgIsAdmin()){ showToast('❌ Hanya admin yang boleh menghapus'); return; }
+  if(!isOnline){ showToast('❌ Tidak ada koneksi — tidak bisa menghapus'); return; }
+  const r=_rpList().find(x=>x.id===id); if(!r) return;
+  if(!confirm('Hapus hasil rapat "'+r.judul+'"?')) return;
+  MEM.rapat=_rpList().filter(x=>x.id!==id);
+  saveMEM(['rapat']);
+  showToast('🗑️ Hasil rapat dihapus');
+  if(fromDetail) go('rapat'); else _rpBuildList();
+}
+
+// ── Simpan hasil rapat sebagai gambar (PNG) ──────────────────────────────
+// Lebar tetap 640px + teks otomatis turun baris, tinggi mengikuti isi (tidak dipotong).
+// Skala gambar disesuaikan otomatis bila teks sangat panjang agar tidak melewati batas kanvas HP.
+let _rpSnapBusy=false;
+async function _rpSimpanGambar(id,btn){
+  const r=_rpList().find(x=>x.id===id); if(!r) return;
+  if(_rpSnapBusy) return;
+  if(typeof html2canvas==='undefined'||typeof _notaWrap!=='function'){ showToast('❌ Modul gambar belum termuat, coba lagi'); return; }
+  _rpSnapBusy=true; const lbl=btn?btn.textContent:''; if(btn) btn.disabled=true; showToast('⏳ Membuat gambar...',2000);
+  const t=_rpTeks(r);
+  const inner=`<div style="width:592px;word-break:break-word;overflow-wrap:anywhere;box-sizing:border-box">
+    <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#1a6b3c;line-height:1.3;margin-bottom:12px">${_pgE(r.judul)}</div>
+    <div style="background:#edf7f1;border:1px solid #c3e8d4;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13px;line-height:1.6;color:#152219">
+      <div><b>📅 Tanggal:</b> ${_pgE(_pgTgl(r.tanggal))}</div>
+      ${r.tempat?`<div><b>📍 Tempat:</b> ${_pgE(r.tempat)}</div>`:''}
+    </div>
+    <div style="font-size:11px;font-weight:700;color:#3d6b4f;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">Hasil Rapat</div>
+    <div style="font-size:13.5px;line-height:1.7;color:#152219">${t?_rpFormat(t):'<i style="color:#8aab96">Belum ada isi.</i>'}</div>
+  </div>`;
+  const node=_notaWrap('📑 Hasil Rapat','',inner,640);
+  try{
+    if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+    await new Promise(r=>setTimeout(r,80));
+    const w=Math.ceil(node.scrollWidth), h=Math.ceil(node.scrollHeight);
+    // batas aman kanvas (iOS ±16,7 juta piksel; tinggi ±16 ribu piksel)
+    const scale=Math.max(0.5,Math.min(2,Math.sqrt(14e6/(w*h)),15000/h));
+    const canvas=await html2canvas(node,{scale:scale,backgroundColor:'#ffffff',useCORS:true,width:w,height:h,windowWidth:w,windowHeight:h});
+    const nama='Hasil-Rapat-'+(r.judul||'rapat').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').slice(0,50)+'-'+(r.tanggal||'')+'.png';
+    await new Promise((res,rej)=>canvas.toBlob(b=>{
+      if(!b) return rej(new Error('kanvas terlalu besar'));
+      const url=URL.createObjectURL(b), a=document.createElement('a'); a.href=url; a.download=nama;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),5000); res();
+    },'image/png'));
+    showToast('🖼️ Gambar berhasil diunduh!');
+  }catch(e){ console.error('export rapat error:',e); showToast('❌ Gagal membuat gambar'); }
+  finally{ node.remove(); _rpSnapBusy=false; if(btn){ btn.disabled=false; btn.textContent=lbl; } }
+}
 
 </script>
 </body>
