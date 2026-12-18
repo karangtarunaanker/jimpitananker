@@ -3858,7 +3858,6 @@ function saveEditUser(){
   if(!name||!uname){showToast('❌ Nama & username wajib diisi');return;}
   if(MEM.users.some(x=>x.id!==u.id&&x.username===uname)){showToast('❌ Username sudah dipakai akun lain');return;}
   const isSelf=!!(CU&&u.id===CU.id);
-  if(isSelf&&pass&&pass!==u.password&&pass.length<6){showToast('❌ Password baru minimal 6 karakter');return;}
   u.name=name; u.username=uname; u.role=isSelf?u.role:role;
   if(pass) u.password=pass;
   if(isSelf){
