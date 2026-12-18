@@ -668,6 +668,45 @@ let offQ      = JSON.parse(localStorage.getItem('jmp_q')||'[]');
 let offAbsenQ = JSON.parse(localStorage.getItem('jmp_absen_q')||'[]');
 let isOnline  = navigator.onLine;
 
+// ── CACHE INDEKS TRANSAKSI (khusus percepat kalkulasi, hasil hitungan SAMA) ──
+// Sebelumnya tiap panggilan debtWeeks/paidWeeks/getCredit/getStartDate memindai
+// SELURUH transaksi lagi (per anggota). Sekarang transaksi diindeks 1x per
+// perubahan data (per-anggota: set minggu terbayar, total, kredit, jumlah per
+// minggu). Cache otomatis dibuang: (a) tiap kali transaksi berubah lewat
+// wrapper _trx*, (b) kalau array/jumlah transaksi berubah, (c) setelah proses
+// sinkron yang sedang berjalan selesai (jaring pengaman utk edit in-place).
+let _cIdx=null,_cArr=null,_cLen=-1,_cArmed=false;
+const _ewCache=new Map(), _dwCache=new Map(), _EMPTY_SET=new Set();
+function _cacheReset(){ _cIdx=null; _ewCache.clear(); _dwCache.clear(); }
+function _cacheArm(){
+  if(_cArmed) return; _cArmed=true;
+  Promise.resolve().then(()=>{ _cArmed=false; _cacheReset(); });
+}
+function _getIdx(){
+  const list=Array.isArray(MEM.transaksi)?MEM.transaksi:[];
+  if(_cIdx && _cArr===MEM.transaksi && _cLen===list.length) return _cIdx;
+  const byW=new Map(); let oldest=null, oldestMs=NaN, first=true;
+  for(const t of list){
+    if(!t) continue;
+    let r=byW.get(t.wargaId);
+    if(!r){ r={paidArr:[],paid:new Set(),credit:0,total:0,byWeek:new Map()}; byW.set(t.wargaId,r); }
+    if(t.isCredit){ r.credit+=t.nominal; }
+    else{
+      r.paidArr.push(t.weekKey); r.paid.add(t.weekKey); r.total+=t.nominal;
+      r.byWeek.set(t.weekKey,(r.byWeek.get(t.weekKey)||0)+t.nominal);
+      if(t.date){
+        const ms=new Date(t.date).getTime();
+        if(first){ oldest=t; oldestMs=ms; first=false; }
+        else if(ms<oldestMs){ oldest=t; oldestMs=ms; }
+      }
+    }
+  }
+  _ewCache.clear(); _dwCache.clear();
+  _cIdx={byW,oldest}; _cArr=MEM.transaksi; _cLen=list.length;
+  _cacheArm();
+  return _cIdx;
+}
+
 // Cache getRTStats — dihitung ulang hanya kalau jumlah transaksi/warga berubah
 let _rtStatsCache={};
 let _rtStatsSig='';
@@ -781,23 +820,24 @@ let _trxPendingAdd = new Set();
 let _trxPendingDel = new Set();
 
 function _trxPush(t){
-  MEM.transaksi.push(t);
+  MEM.transaksi.push(t); _cacheReset();
   _trxPendingAdd.add(t.id);
   _trxPendingDel.delete(t.id);
 }
 function _trxMarkDirty(id){
+  _cacheReset();
   _trxPendingAdd.add(id);
   _trxPendingDel.delete(id);
 }
 function _trxRemoveById(id){
-  MEM.transaksi = MEM.transaksi.filter(x=>x.id!==id);
+  MEM.transaksi = MEM.transaksi.filter(x=>x.id!==id); _cacheReset();
   _trxPendingDel.add(id);
   _trxPendingAdd.delete(id);
 }
 function _trxRemoveWhere(pred){
   const removed = MEM.transaksi.filter(pred);
   removed.forEach(t=>{ _trxPendingDel.add(t.id); _trxPendingAdd.delete(t.id); });
-  MEM.transaksi = MEM.transaksi.filter(t=>!pred(t));
+  MEM.transaksi = MEM.transaksi.filter(t=>!pred(t)); _cacheReset();
   return removed;
 }
 
@@ -863,86 +903,122 @@ function loadMEM(){
 
   // Timeout 8 detik jika Firebase tidak merespons
   const _timeout = setTimeout(()=>{
-    if(!MEM.seeded){
+    if(!_memReady){
       _setLoginReady(false, '❌ Server lambat merespons. Pastikan internet stabil lalu refresh.');
     }
   }, 8000);
-
-  _db.ref('jmpData').once('value').then(snap=>{
+  const _fail = e=>{
     clearTimeout(_timeout);
-    const data = snap.val();
-    if(data && data.seeded){
-      MEM = data;
-      _normMEM();
-      // Tampilkan data offQ & offAbsenQ di UI sementara belum tersync
-      offQ.forEach(t=>{ if(!MEM.transaksi.find(x=>x.id===t.id)) MEM.transaksi.push(t); });
-      offAbsenQ.forEach(a=>{ if(!MEM.absen.find(x=>x.id===a.id)) MEM.absen.push(a); });
-      _migrasiRole();
-    } else {
-      seedIfNeeded();
+    console.warn('Firebase load error:',e);
+    _setLoginReady(false, '❌ Gagal terhubung ke server. Periksa koneksi lalu refresh halaman.');
+  };
+
+  // ── Muat per-node (bukan 1 unduhan raksasa 'jmpData') ──────────────────
+  // Sebelumnya: 'jmpData' diunduh utuh (termasuk array transaksi LAMA + transaksiById
+  // = data transaksi terunduh dobel), lalu transaksiById diunduh lagi 2x (cek migrasi
+  // + listener). Sekarang: users dulu (kecil) → tombol Masuk cepat aktif; node lain
+  // paralel; transaksi diunduh SEKALI lewat listener realtime (callback pertama =
+  // data awal). Node array transaksi lama hanya dibaca kalau transaksiById kosong
+  // (utk migrasi, logika sama seperti sebelumnya).
+  const _ref = k=>_db.ref('jmpData/'+k);
+  const pUsers = _ref('users').once('value');
+  const pRest  = Promise.all(Object.keys(MEM_FIELD_PATH).filter(k=>k!=='users')
+                   .map(k=>_ref(k).once('value').then(sn=>[k,sn.val()])));
+
+  // Login boleh dicoba begitu daftar user sudah ada (data lengkap menyusul di belakang)
+  pUsers.then(sn=>{
+    const u=sn.val();
+    if(!_memReady && Array.isArray(u) && u.length){
+      MEM.users=u;
+      _setLoginReady(true);
     }
-    _setLoginReady(true);
-    _memReady=true;
-    // Kalau session lama sudah dipulihkan (refresh/reopen tab) dan sempat nunggu
-    // data, baru sekarang aman untuk masuk ke halaman utama — data sudah lengkap.
-    if(_pendingAutoStart && CU){ _pendingAutoStart=false; startApp(true); }
+  }).catch(()=>{});
 
-    // ── Migrasi otomatis: array 'jmpData/transaksi' (lama) → object 'jmpData/transaksiById' (baru) ──
-    // Tujuan: tiap transaksi disimpan sebagai entri terpisah (key = id) supaya beberapa HP yang
-    // scan/bayar BERSAMAAN tidak saling menimpa data satu sama lain (sebelumnya: 1 .set() menulis
-    // ulang SELURUH array, jadi tulisan terakhir menang & transaksi lain bisa hilang).
-    // Data array lama TIDAK dihapus, hanya dibaca sekali untuk migrasi (tetap sebagai cadangan).
-    _db.ref('jmpData/transaksiById').once('value').then(snapM=>{
-      const already = snapM.val();
-      if(already && typeof already==='object'){
-        // Sudah pernah migrasi, tidak perlu migrasi ulang
-        return Promise.resolve();
-      }
-      // Belum ada → migrasi dari array lama (MEM.transaksi yang sudah dimuat di atas)
-      if(Array.isArray(MEM.transaksi) && MEM.transaksi.length>0){
-        const byId={};
-        MEM.transaksi.forEach(t=>{ if(t && t.id) byId[t.id]=t; });
-        return _db.ref('jmpData/transaksiById').set(byId);
-      }
-      return Promise.resolve();
-    }).catch(e=>console.warn('Migrasi transaksiById gagal:',e));
+  Promise.all([pUsers,pRest]).then(([snU,rest])=>{
+    const data={};
+    const u=snU.val(); if(u!==null) data.users=u;
+    rest.forEach(([k,v])=>{ if(v!==null) data[k]=v; });
 
-    // Listener realtime transaksi — baca dari node per-id (transaksiById), bukan array tunggal
-    let _lastTrxSig=null;
+    // Selesaikan pemuatan awal setelah data transaksi (callback listener pertama) tiba
+    const _finishLoad = (obj)=>{
+      // Basis transaksi: node per-id kalau ada; kalau belum → array lama + migrasi otomatis
+      const getBase = (obj && typeof obj==='object')
+        ? Promise.resolve(Object.values(obj))
+        : _ref('transaksi').once('value').then(sn=>{
+            const legacy=sn.val();
+            const arr=Array.isArray(legacy)?legacy:[];
+            if(arr.length>0){
+              const byId={};
+              arr.forEach(t=>{ if(t && t.id) byId[t.id]=t; });
+              _db.ref('jmpData/transaksiById').set(byId)
+                .catch(e=>console.warn('Migrasi transaksiById gagal:',e));
+            }
+            return arr;
+          });
+      getBase.then(baseTrx=>{
+        clearTimeout(_timeout);
+        if(data && data.seeded){
+          data.transaksi=baseTrx;
+          MEM = data;
+          _normMEM();
+          _cacheReset();
+          // Tampilkan data offQ & offAbsenQ di UI sementara belum tersync
+          offQ.forEach(t=>{ if(!MEM.transaksi.find(x=>x.id===t.id)) MEM.transaksi.push(t); });
+          offAbsenQ.forEach(a=>{ if(!MEM.absen.find(x=>x.id===a.id)) MEM.absen.push(a); });
+          _migrasiRole();
+        } else {
+          seedIfNeeded();
+        }
+        _lastTrxSig=(MEM.transaksi.length)+'|'+(MEM.transaksi[MEM.transaksi.length-1]?.id||'');
+        _lastAbsenSig=(MEM.absen.length)+'|'+(MEM.absen[MEM.absen.length-1]?.id||'');
+        _setLoginReady(true);
+        _memReady=true;
+        // Kalau user sudah login/session dipulihkan dan sempat menunggu data, baru sekarang masuk.
+        if(_pendingAutoStart && CU){ _pendingAutoStart=false; startApp(true); }
+
+        // Listener realtime absen (data awal sudah dimuat di atas)
+        _db.ref('jmpData/absen').on('value', snap3=>{
+          const ab = snap3.val();
+          if(Array.isArray(ab)){
+            const merged=[...ab];
+            offAbsenQ.forEach(a=>{ if(!merged.find(x=>x.id===a.id)) merged.push(a); });
+            MEM.absen=merged;
+            const sig=merged.length+'|'+(merged[merged.length-1]?.id||'');
+            if(sig!==_lastAbsenSig){
+              _lastAbsenSig=sig;
+              _scheduleReRender();
+            }
+          }
+        });
+      }).catch(_fail);
+    };
+
+    // Listener realtime transaksi — baca dari node per-id (transaksiById)
+    let _first=true;
     _db.ref('jmpData/transaksiById').on('value', snap2=>{
       const obj = snap2.val();
+      if(_first){ _first=false; _finishLoad(obj); return; }
+      if(!_memReady) return;
       if(obj && typeof obj==='object'){
         const merged=Object.values(obj);
         offQ.forEach(t=>{ if(!merged.find(x=>x.id===t.id)) merged.push(t); });
         MEM.transaksi=merged;
+        _cacheReset();
         // Skip render kalau data sebenarnya tidak berubah (mis. echo dari tulisan sendiri)
         const sig=merged.length+'|'+(merged[merged.length-1]?.id||'');
         if(sig!==_lastTrxSig){
           _lastTrxSig=sig;
-          if(CU && curPage){ try{ _reRender(); }catch(e){} }
+          _scheduleReRender();
         }
       }
-    });
-    // Listener realtime absen
-    let _lastAbsenSig=null;
-    _db.ref('jmpData/absen').on('value', snap3=>{
-      const ab = snap3.val();
-      if(Array.isArray(ab)){
-        const merged=[...ab];
-        offAbsenQ.forEach(a=>{ if(!merged.find(x=>x.id===a.id)) merged.push(a); });
-        MEM.absen=merged;
-        const sig=merged.length+'|'+(merged[merged.length-1]?.id||'');
-        if(sig!==_lastAbsenSig){
-          _lastAbsenSig=sig;
-          if(CU && curPage){ try{ _reRender(); }catch(e){} }
-        }
-      }
-    });
-  }).catch(e=>{
-    clearTimeout(_timeout);
-    console.warn('Firebase load error:',e);
-    _setLoginReady(false, '❌ Gagal terhubung ke server. Periksa koneksi lalu refresh halaman.');
-  });
+    }, e=>{ if(_first){ _first=false; _fail(e); } else console.warn('Listener transaksi error:',e); });
+  }).catch(_fail);
+}
+// Render ulang dari listener realtime ditunda sebentar & digabung — kalau beberapa
+// transaksi masuk beruntun, cukup 1x render (sebelumnya render berat tiap transaksi).
+let _lastTrxSig=null, _lastAbsenSig=null;
+function _scheduleReRender(){
+  _debounce('listenerReRender', ()=>{ if(CU && curPage){ try{ _reRender(); }catch(e){} } }, 500);
 }
 
 function seedIfNeeded(){
@@ -1035,10 +1111,9 @@ function getStartDate(){
   if(!Array.isArray(MEM.transaksi)||MEM.transaksi.length===0){
     return new Date(2024,11,1); // 1 Des 2024 lokal
   }
-  const nonCredit=MEM.transaksi.filter(t=>!t.isCredit&&t.date);
-  if(nonCredit.length===0) return new Date(2024,11,1);
-  const oldest=nonCredit.reduce((min,t)=>new Date(t.date)<new Date(min.date)?t:min);
-  const dp=oldest.date.slice(0,10).split('-');
+  const oldestT=_getIdx().oldest; // transaksi non-kredit tertua (dihitung 1x lewat indeks)
+  if(!oldestT) return new Date(2024,11,1);
+  const dp=oldestT.date.slice(0,10).split('-');
   const oldestDate=new Date(parseInt(dp[0]),parseInt(dp[1])-1,parseInt(dp[2]));
   const defaultStart=new Date(2024,11,1);
   return oldestDate < defaultStart ? oldestDate : defaultStart;
@@ -1057,6 +1132,10 @@ function expectedWeeks(wid){
       if(!isNaN(sd)) startFrom=sd;
     }
   }
+  const _ewKey=startFrom.getTime();
+  _getIdx(); // pastikan cache sesuai data terkini
+  const _ewHit=_ewCache.get(_ewKey);
+  if(_ewHit) return _ewHit.slice();
   const weeks=[];
   const now=new Date();
   // Geser ke hari Minggu yang menaungi startFrom (lokal)
@@ -1074,7 +1153,9 @@ function expectedWeeks(wid){
     if(!weeks.includes(k)&&isWeekClosed(k)) weeks.push(k);
     cur.setDate(cur.getDate()+7);
   }
-  return [...new Set(weeks)];
+  const _ewRes=[...new Set(weeks)];
+  _ewCache.set(_ewKey,_ewRes);
+  return _ewRes.slice();
 }
 
 
@@ -1320,7 +1401,8 @@ function isWeekClosed(weekK){
   return new Date()>batas;
 }
 
-function paidWeeks(wid){ return MEM.transaksi.filter(t=>t.wargaId===wid&&!t.isCredit).map(t=>t.weekKey); }
+function paidWeeks(wid){ const r=_getIdx().byW.get(wid); return r?r.paidArr.slice():[]; }
+function _paidSet(wid){ const r=_getIdx().byW.get(wid); return r?r.paid:_EMPTY_SET; }
 // Cek apakah 1 minggu (weekKey) tertentu dikecualikan dari tunggakan warga w.
 // - Permanen: SEMUA minggu dikecualikan (tidak berubah, sesuai perilaku lama).
 // - Sementara: HANYA minggu yang jatuh di dalam rentang exemptFrom–exemptUntil
@@ -1340,8 +1422,14 @@ function _isWeekExempt(w,wk){
 function debtWeeks(wid){
   const w=MEM.warga.find(x=>x.id===wid);
   if(w&&w.exemptPermanent) return []; // dikecualikan permanen → tidak ada tunggakan sama sekali
-  const p=paidWeeks(wid);
-  return expectedWeeks(wid).filter(k=>!p.includes(k)&&!_isWeekExempt(w,k));
+  _getIdx();
+  // Kunci cache memuat semua field warga yang memengaruhi hasil (aman kalau data warga diedit)
+  const _dk=wid+'|'+(w?((w.startDate||'')+'|'+(w.exemptFrom||'')+'|'+(w.exemptUntil||'')):'-');
+  const _dh=_dwCache.get(_dk); if(_dh) return _dh.slice();
+  const p=_paidSet(wid);
+  const _dr=expectedWeeks(wid).filter(k=>!p.has(k)&&!_isWeekExempt(w,k));
+  _dwCache.set(_dk,_dr);
+  return _dr.slice();
 }
 // Urutan bayar tunggakan: minggu yang PALING BARU telat dibayar duluan,
 // sisanya tetap diproses dari yang paling lama → makin baru (urutan asli).
@@ -1352,7 +1440,7 @@ function _debtPayOrder(debts){
   const rest=debts.slice(0,-1);
   return [newest, ...rest];
 }
-function getCredit(wid){ return MEM.transaksi.filter(t=>t.wargaId===wid&&t.isCredit).reduce((s,t)=>s+t.nominal,0); }
+function getCredit(wid){ const r=_getIdx().byW.get(wid); return r?r.credit:0; }
 
 function allocatePayment(wid, amount){
   // Gabungkan kredit yang sudah ada dengan pembayaran baru
@@ -1463,9 +1551,11 @@ function getRTStats(rt){
   const warga=MEM.warga.filter(w=>rt==='all'||w.rt===rt);
   const week=thisWeek();
   const pw=prevWeekKey();
-  const paid=warga.filter(w=>MEM.transaksi.some(t=>t.wargaId===w.id&&t.weekKey===week&&!t.isCredit));
-  const totalRp=MEM.transaksi.filter(t=>warga.some(w=>w.id===t.wargaId)&&!t.isCredit).reduce((s,t)=>s+t.nominal,0);
-  const prevWeekRp=MEM.transaksi.filter(t=>warga.some(w=>w.id===t.wargaId)&&t.weekKey===pw&&!t.isCredit).reduce((s,t)=>s+t.nominal,0);
+  const byW=_getIdx().byW;
+  const ids=new Set(warga.map(w=>w.id));
+  const paid=warga.filter(w=>{ const r=byW.get(w.id); return !!(r&&r.paid.has(week)); });
+  let totalRp=0, prevWeekRp=0;
+  ids.forEach(id=>{ const r=byW.get(id); if(r){ totalRp+=r.total; prevWeekRp+=(r.byWeek.get(pw)||0); } });
   // debtWeeks(w.id) dihitung 1x per warga (sebelumnya dipanggil 2x terpisah utk
   // debtCount & debtRp — hasil akhirnya SAMA PERSIS, cuma tidak dihitung dobel)
   let debtCount=0, debtRp=0;
@@ -1519,6 +1609,13 @@ function login(){
   }
   CU=found;
   sessionStorage.setItem('jmp_cu',JSON.stringify(CU));
+  if(!_memReady){
+    // Daftar user sudah ada, tapi data lengkap masih diunduh → tunggu, nanti masuk otomatis
+    const btn=document.getElementById('btnLogin');
+    if(btn){ btn.disabled=true; btn.style.opacity='.6'; btn.style.cursor='not-allowed'; btn.textContent='⏳ Memuat data...'; }
+    _pendingAutoStart=true;
+    return;
+  }
   startApp();
 }
 function logout(){
@@ -2080,8 +2177,8 @@ function buildRekap(){
     const cells=wks.map((k,wi)=>{
       // Jumlahkan SEMUA transaksi warga ini di weekKey ini (bukan isCredit)
       // filter: bukan kredit, weekKey cocok
-      const trxList=MEM.transaksi.filter(t=>t.wargaId===w.id&&t.weekKey===k&&!t.isCredit);
-      const nominalAktual=trxList.reduce((s,t)=>s+t.nominal,0);
+      const _rr=_getIdx().byW.get(w.id);
+      const nominalAktual=(_rr&&_rr.byWeek.get(k))||0;
       if(nominalAktual>0){tot+=nominalAktual;colTot[wi]+=nominalAktual;grand+=nominalAktual;}
       return nominalAktual>0?`<td class="cp">${rpFmt(nominalAktual)}</td>`:`<td class="cu">-</td>`;
     });
@@ -2931,9 +3028,10 @@ function buildRiwayatScan(){
   const dariDate=dariVal?new Date(dariVal+'T00:00:00'):null;
   const sampaiDate=sampaiVal?new Date(sampaiVal+'T23:59:59'):null;
   const rtVal=_rsRT||'all';
+  const _wMap=new Map(); MEM.warga.forEach(x=>{ if(!_wMap.has(x.id)) _wMap.set(x.id,x); });
   const filteredAll=[...MEM.transaksi]
     .filter(t=>{
-      const w=MEM.warga.find(x=>x.id===t.wargaId);
+      const w=_wMap.get(t.wargaId);
       if(!isFull){
         return t.userId===CU.id && new Date(t.date).toDateString()===todayStr;
       }
@@ -3136,9 +3234,10 @@ function buildWarga(){
   const canEdit=CU.role==='admin'||CU.role==='divisi';
   el.innerHTML=list.length===0?'<div class="empty">Tidak ditemukan</div>':
     list.map(w=>{
-      const paid=MEM.transaksi.some(t=>t.wargaId===w.id&&t.weekKey===tw&&!t.isCredit);
+      const _r=_getIdx().byW.get(w.id);
+      const paid=!!(_r&&_r.paid.has(tw));
       const dw=debtWeeks(w.id).length;
-      const tot=MEM.transaksi.filter(t=>t.wargaId===w.id&&!t.isCredit).reduce((s,t)=>s+t.nominal,0);
+      const tot=_r?_r.total:0;
       const exStat=isExempt(w);
       return`<div class="li">
         <div class="av">${w.name[0]}</div>
