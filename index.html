@@ -2,10 +2,10 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>Jimpitan Digital</title>
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#d71920">
+<meta name="theme-color" content="#1a6b3c">
 <link rel="icon" type="image/png" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -395,6 +395,11 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 /* ── Pengurus v5: skala pakai transform ── */
 .oc-sizer{position:relative}
 .oc-inner{display:block;min-width:0;position:relative}
+/* aman untuk mode fullscreen (poni kamera / bar navigasi) */
+.tb{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+#LS{padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.mc{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.toast{bottom:calc(30px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
