@@ -1,5 +1,5 @@
 // Naikkan versi (v1 -> v2) setiap kali ingin memaksa cache lama dibuang
-const CACHE = 'jimpitan-v3';
+const CACHE = 'jimpitan-v4';
 const SHELL = ['/', '/index.html', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', e => {

@@ -10,6 +10,54 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<script>
+// ── Tombol "Pasang Aplikasi" di dalam aplikasi (Android Chrome) ──
+var _pwaEvt=null;
+function _pwaInstalled(){
+  try{ return window.matchMedia('(display-mode: standalone)').matches
+    || window.matchMedia('(display-mode: fullscreen)').matches
+    || window.matchMedia('(display-mode: minimal-ui)').matches
+    || window.navigator.standalone===true; }catch(e){ return false; }
+}
+function _pwaDismissed(){
+  try{ var t=+localStorage.getItem('pwaDismissAt')||0; return Date.now()-t < 7*24*3600*1000; }catch(e){ return false; }
+}
+function _pwaIsIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream; }
+function _pwaBannerHTML(){
+  if(_pwaInstalled()||_pwaDismissed()) return '';
+  var box='display:flex;align-items:center;gap:10px;background:var(--gp);border:1.5px solid var(--gm);border-radius:14px;padding:10px 12px;margin-bottom:12px';
+  if(_pwaEvt){
+    return '<div style="'+box+'"><span style="font-size:22px">📲</span>'
+      +'<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:var(--g)">Pasang aplikasi di HP</div>'
+      +'<div style="font-size:11px;color:var(--tm)">Buka lebih cepat dari layar utama</div></div>'
+      +'<button onclick="_pwaInstall()" style="background:var(--g);color:#fff;border:none;border-radius:9px;padding:8px 14px;font-weight:700;font-size:13px;font-family:inherit">Install</button>'
+      +'<button onclick="_pwaDismiss()" aria-label="Tutup" style="background:none;border:none;color:var(--tl);font-size:18px;padding:4px 6px">✕</button></div>';
+  }
+  if(_pwaIsIOS()){
+    return '<div style="'+box+'"><span style="font-size:22px">📲</span>'
+      +'<div style="flex:1;min-width:0;font-size:12px;color:var(--tm)">Untuk memasang di iPhone: tekan tombol <b>Bagikan</b> lalu pilih <b>Tambah ke Layar Utama</b></div>'
+      +'<button onclick="_pwaDismiss()" aria-label="Tutup" style="background:none;border:none;color:var(--tl);font-size:18px;padding:4px 6px">✕</button></div>';
+  }
+  return '';
+}
+function _pwaRefresh(){
+  var el=document.getElementById('pwaInstallBox');
+  if(el) el.innerHTML=_pwaBannerHTML();
+}
+function _pwaDismiss(){
+  try{ localStorage.setItem('pwaDismissAt', String(Date.now())); }catch(e){}
+  _pwaRefresh();
+}
+function _pwaInstall(){
+  if(!_pwaEvt) return;
+  var ev=_pwaEvt; _pwaEvt=null; _pwaRefresh();
+  try{ ev.prompt(); }catch(e){}
+}
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault(); _pwaEvt=e; _pwaRefresh();
+});
+window.addEventListener('appinstalled',function(){ _pwaEvt=null; _pwaRefresh(); });
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1833,6 +1881,7 @@ function pgHome(){
 
   document.getElementById('MC').innerHTML=`
     ${offQ.length>0?`<div class="offbanner">📤 <span><b>${offQ.length} transaksi</b> menunggu sync</span><button onclick="trySyncQ()">Sync</button></div>`:''}
+    <div id="pwaInstallBox">${_pwaBannerHTML()}</div>
     <div class="home-header">
       <h2>Selamat Datang 👋</h2>
       <p>${today}</p>
