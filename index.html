@@ -609,6 +609,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
         <option value="divisi">Divisi</option>
         <option value="petugas">Petugas</option>
         <option value="panitia">Panitia</option>
+        <option value="sekretaris">Sekretaris</option>
         <option value="anggota">Anggota</option>
       </select></div>
     <div class="fg" style="margin-top:10px"><label>Password</label>
@@ -1575,7 +1576,7 @@ function logout(){
 function startApp(_restorePage){
   document.getElementById('LS').style.display='none';
   document.getElementById('APP').style.display='flex';
-  document.getElementById('brole').textContent={admin:'Admin',divisi:'Divisi',petugas:'Petugas',panitia:'Panitia',warga:'Anggota',anggota:'Anggota'}[CU.role]||CU.role;
+  document.getElementById('brole').textContent={admin:'Admin',divisi:'Divisi',petugas:'Petugas',panitia:'Panitia',sekretaris:'Sekretaris',warga:'Anggota',anggota:'Anggota'}[CU.role]||CU.role;
   document.getElementById('tbs').textContent=CU.name;
   document.getElementById('cstat').innerHTML='<span class="cdot '+(isOnline?'on':'off')+'"></span>';
   updateSyncPill();
@@ -1603,7 +1604,9 @@ function startApp(_restorePage){
 // PAGES
 // ════════════════════════════════════════════════════════════
 let curPage='';
+const _ROLE_PAGES={panitia:['home','kegiatan','kegiatanDetail'],sekretaris:['home','rapat','rapatDetail']};
 function go(page, _fromPop){
+  if(CU && _ROLE_PAGES[CU.role] && !_ROLE_PAGES[CU.role].includes(page)) page='home';
   curPage=page; stopCam();
   // Push history state agar tombol back HP bisa ditangkap
   if(!_fromPop){
@@ -1657,7 +1660,7 @@ function pgHome(){
       <div class="menu-grid">
         <div class="menu-card green" onclick="go('scan')">
           <span class="mc-icon">📷</span>
-          <span class="mc-label">Scan QR</span>
+          <span class="mc-label">Input Jimpitan</span>
           <span class="mc-sub">Catat iuran</span>
         </div>
         ${CU.role!=='petugas'?`
@@ -1746,14 +1749,18 @@ function pgHome(){
         <span class="mc-icon">🎪</span><span class="mc-label" style="color:#5a2d9e">Kegiatan</span><span class="mc-sub">Lihat kegiatan</span>
       </div>
     </div>`;
+  } else if(CU.role==='sekretaris'){
+    menuHTML=`<div class="menu-grid"></div>`; // kartu Hasil Rapat ditambahkan oleh _pgMenuBaru
   } else if(CU.role==='panitia'){
-    menuHTML=`<div class="menu-grid">
-      <div class="menu-card" onclick="go('kegiatan')" style="border-color:#c5b4f0;background:#f5f0ff">
+    // Panitia: yang tampil langsung nama kegiatan yang ditugaskan (klik dulu baru menunya terbuka)
+    const mine=_kgMine();
+    menuHTML=mine.length?`<div class="menu-grid">${mine.map(kg=>`
+      <div class="menu-card" onclick="_bukaKegiatan('${kg.id}')" style="border-color:#c5b4f0;background:#f5f0ff">
         <span class="mc-icon">🎪</span>
-        <span class="mc-label" style="color:#5a2d9e">Kegiatan</span>
-        <span class="mc-sub">Kelola kegiatan</span>
-      </div>
-    </div>`;
+        <span class="mc-label" style="color:#5a2d9e">${_pgE(kg.nama)}</span>
+        <span class="mc-sub">${kg.adaIuran===false?'Kas kegiatan':'Iuran & kas kegiatan'}</span>
+      </div>`).join('')}</div>`
+      :`<div class="cd"><div class="empty"><div class="ei">🎪</div>Belum ada kegiatan yang ditugaskan</div></div>`;
   } else {
     menuHTML=`<div class="menu-grid">
       <div class="menu-card green" onclick="go('riwayat')"><span class="mc-icon">📋</span><span class="mc-label">Riwayat Saya</span></div>
@@ -1766,6 +1773,7 @@ function pgHome(){
       <h2>Selamat Datang 👋</h2>
       <p>${today}</p>
     </div>
+    ${(CU.role==='panitia'||CU.role==='sekretaris')?'':`
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:12px">
       <div class="sb" style="text-align:center;padding:8px 4px;min-width:0">
         <div style="font-size:8.5px;font-weight:700;color:var(--tl);text-transform:uppercase;letter-spacing:.2px;margin-bottom:3px;white-space:nowrap">Saldo Kas</div>
@@ -1780,6 +1788,7 @@ function pgHome(){
         <div style="font-size:11px;font-weight:800;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'JetBrains Mono',monospace">${rpFmt(all.debtRp)}</div>
       </div>
     </div>
+    `}
     ${isStaff||CU.role==='anggota'?`<div class="cd" style="margin-bottom:12px">
       <div class="ct">📍 Status pembayaran</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
@@ -1811,7 +1820,7 @@ let pendingScan=null, pendingAmt=0, pendingAllocs=[];
 let scanTab='scan', _scanRT='all';
 function pgScan(){
   curPage='scan';
-  scanTab='scan'; _scanRT='all';
+  scanTab='manual'; _scanRT='all';
   renderScanPage();
 }
 function setScanTab(tab){
@@ -1823,7 +1832,7 @@ function setScanTab(tab){
 function renderScanPage(){
   document.getElementById('MC').innerHTML=`
     <button class="back-btn" onclick="go('home')">← Beranda</button>
-    <div class="ct">📷 Scan QR Anggota</div>
+    <div class="ct">📷 Input Jimpitan</div>
     ${offQ.length>0?`<div class="offbanner">📤 ${offQ.length} transaksi offline<button onclick="trySyncQ()">Sync</button></div>`:''}
     <div style="display:flex;flex-wrap:nowrap;gap:7px;margin-bottom:10px">
       <button class="fp ${scanTab==='scan'?'active':''}" style="flex:1;text-align:center" onclick="setScanTab('scan')">📷 Scan QR</button>
@@ -5391,14 +5400,14 @@ function pgKelolaAkun(){
 }
 
 function _renderKelolaAkun(){
-  const roleIcon={admin:'🔐',divisi:'📋',petugas:'🏃',panitia:'🎪',anggota:'👤'};
-  const roleLabel={admin:'Admin',divisi:'Divisi',petugas:'Petugas',panitia:'Panitia',anggota:'Anggota'};
+  const roleIcon={admin:'🔐',divisi:'📋',petugas:'🏃',panitia:'🎪',sekretaris:'📑',anggota:'👤'};
+  const roleLabel={admin:'Admin',divisi:'Divisi',petugas:'Petugas',panitia:'Panitia',sekretaris:'Sekretaris',anggota:'Anggota'};
 
   const daftarHTML=MEM.users
     .filter(u=>u.role!=='warga')
     .sort((a,b)=>{
-      const ord={admin:0,divisi:1,petugas:2,panitia:3,anggota:4};
-      return (ord[a.role]??4)-(ord[b.role]??4);
+      const ord={admin:0,divisi:1,petugas:2,panitia:3,sekretaris:4,anggota:5};
+      return (ord[a.role]??5)-(ord[b.role]??5);
     })
     .map(u=>`
     <div class="li">
@@ -5432,6 +5441,7 @@ function _renderKelolaAkun(){
           <option value="divisi">Divisi</option>
           <option value="petugas">Petugas</option>
           <option value="panitia">Panitia</option>
+          <option value="sekretaris">Sekretaris</option>
           <option value="anggota">Anggota</option>
         </select>
       </div>
@@ -5495,12 +5505,18 @@ function doTambahAkun(){
 let _kgTab='iuran'; // tab aktif di detail kegiatan
 let _kgId=null;     // id kegiatan yang sedang dibuka
 
+// Kegiatan aktif yang ditugaskan ke panitia yang sedang login
+function _kgMine(){
+  return (MEM.kegiatan||[]).filter(kg=>!kg.selesai&&(kg.panitiaIds||[]).includes(CU.id));
+}
 function pgKegiatan(){
   const canEdit=CU.role==='admin'||CU.role==='panitia';
   const canView=canEdit||CU.role==='anggota';
   if(!canView){go('home');return;}
   curPage='kegiatan';
   if(!Array.isArray(MEM.kegiatan)) MEM.kegiatan=[];
+  // Panitia: daftar kegiatannya sudah ada di beranda
+  if(CU.role==='panitia'){ pgHome(); return; }
   _renderDaftarKegiatan();
 }
 
@@ -5584,7 +5600,7 @@ function pgKegiatanDetail(){
   const adaIuran=kg.adaIuran!==false;
   if(!adaIuran) _kgTab='kas';
   document.getElementById('MC').innerHTML=`
-    <button class="back-btn" onclick="go('kegiatan')">← Kegiatan</button>
+    ${(CU.role==='panitia')?`<button class="back-btn" onclick="go('home')">← Beranda</button>`:`<button class="back-btn" onclick="go('kegiatan')">← Kegiatan</button>`}
     <div class="ct" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
       <span>🎪 ${kg.nama}${kg.selesai?' <span style="font-size:11px;font-weight:700;color:#8a6200;background:#fffbe6;border:1px solid #f0c96e;border-radius:6px;padding:2px 7px;vertical-align:middle">🔒 Selesai</span>':''}</span>
       ${CU.role==='admin'?`<button onclick="_toggleSelesaiKegiatan('${kg.id}')"
@@ -6290,6 +6306,12 @@ function _pgIsAdmin(){
   const u=(MEM.users||[]).find(x=>x.id===CU.id&&x.username===CU.username&&x.password===CU.password);
   return !!u && u.role==='admin';
 }
+// Admin & Sekretaris boleh tambah/edit hasil rapat (diverifikasi ulang ke data user). Hapus tetap hanya admin.
+function _rpCanEdit(){
+  if(!CU) return false;
+  const u=(MEM.users||[]).find(x=>x.id===CU.id&&x.username===CU.username&&x.password===CU.password);
+  return !!u && (u.role==='admin'||u.role==='sekretaris');
+}
 function _pgNewId(p){ return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function _pgTgl(t){
   if(!t||!/^\d{4}-\d{2}-\d{2}$/.test(t)) return t||'';
@@ -6306,6 +6328,8 @@ function _pgEnsureModals(){
 
 // ── Menu di beranda (disisipkan ke grid menu yang sudah ada, semua role) ──
 function _pgMenuBaru(html){
+  // Panitia: hanya menu Kegiatan (tanpa Pengurus & Rapat)
+  if(CU && CU.role==='panitia') return html;
   const extra=`
     <div class="menu-card" onclick="go('pengurus')">
       <span class="mc-icon">🏛️</span><span class="mc-label">Susunan Pengurus</span><span class="mc-sub">Struktur organisasi</span>
@@ -6313,6 +6337,11 @@ function _pgMenuBaru(html){
     <div class="menu-card" onclick="go('rapat')">
       <span class="mc-icon">📑</span><span class="mc-label">Hasil Rapat</span><span class="mc-sub">Keputusan & dokumentasi</span>
     </div>`;
+  // Sekretaris: hanya menu Hasil Rapat
+  if(CU && CU.role==='sekretaris'){
+    const only=extra.slice(extra.indexOf('<div class="menu-card" onclick="go(\'rapat\')"'));
+    return `<div class="menu-grid">${only}</div>`;
+  }
   const i=html.lastIndexOf('</div>');
   return i<0 ? html+`<div class="menu-grid">${extra}</div>` : html.slice(0,i)+extra+html.slice(i);
 }
@@ -6592,7 +6621,7 @@ function pgRapat(){
     <button class="back-btn" onclick="go('home')">← Beranda</button>
     <div class="pg-bar">
       <div class="ct" style="margin:0">📑 Hasil Rapat</div>
-      ${_pgIsAdmin()?`<button class="pg-btn" onclick="_rpOpenForm(null)">+ Baru</button>`:''}
+      ${_rpCanEdit()?`<button class="pg-btn" onclick="_rpOpenForm(null)">+ Baru</button>`:''}
     </div>
     <input id="rpQ" class="si" placeholder="🔍 Cari judul / tempat rapat..." oninput="_debounce('rpq',_rpBuildList,250)">
     <div id="rpList"></div>`;
@@ -6604,12 +6633,12 @@ function _rpBuildList(){
   let list=[..._rpList()].sort((a,b)=>(b.tanggal||'').localeCompare(a.tanggal||''));
   if(q) list=list.filter(r=>((r.judul||'')+' '+(r.tempat||'')).toLowerCase().includes(q));
   if(!list.length){ el.innerHTML=`<div class="cd"><div class="empty"><div class="ei">📑</div>${q?'Tidak ditemukan':'Belum ada hasil rapat'}</div></div>`; return; }
-  const adm=_pgIsAdmin();
+  const adm=_pgIsAdmin(), ed=_rpCanEdit();
   el.innerHTML=list.map(r=>{ const t=_rpTeks(r).replace(/\s+/g,' ').trim();
     return `<div class="cd rp-item" onclick="_rpBuka('${r.id}')">
     <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
       <div style="font-weight:700;font-size:15px;color:var(--g)">${_pgE(r.judul)}</div>
-      <div style="display:flex;gap:5px" onclick="event.stopPropagation()"><button class="bsm bsm-g" title="Simpan sebagai gambar" onclick="_rpSimpanGambar('${r.id}',this)">🖼️</button>${adm?`<button class="bsm bsm-o" onclick="_rpOpenForm('${r.id}')">✏️</button><button class="bsm bsm-r" onclick="_rpDelete('${r.id}')">🗑️</button>`:''}</div>
+      <div style="display:flex;gap:5px" onclick="event.stopPropagation()"><button class="bsm bsm-g" title="Simpan sebagai gambar" onclick="_rpSimpanGambar('${r.id}',this)">🖼️</button>${ed?`<button class="bsm bsm-o" onclick="_rpOpenForm('${r.id}')">✏️</button>`:''}${adm?`<button class="bsm bsm-r" onclick="_rpDelete('${r.id}')">🗑️</button>`:''}</div>
     </div>
     <div class="rp-meta">📅 ${_pgE(_pgTgl(r.tanggal))}${r.tempat?' • 📍 '+_pgE(r.tempat):''}</div>
     ${t?`<div class="rp-sum">${_pgE(t.length>140?t.slice(0,140)+'…':t)}</div>`:''}
@@ -6620,7 +6649,7 @@ function pgRapatDetail(){
   const r=_rpList().find(x=>x.id===_rpId);
   if(!r){ go('rapat'); return; }
   curPage='rapatDetail'; _pgEnsureModals();
-  const adm=_pgIsAdmin(), t=_rpTeks(r);
+  const adm=_pgIsAdmin(), ed=_rpCanEdit(), t=_rpTeks(r);
   document.getElementById('MC').innerHTML=`
     <button class="back-btn" onclick="go('rapat')">← Hasil Rapat</button>
     <div class="cd">
@@ -6631,11 +6660,11 @@ function pgRapatDetail(){
       </div>
       <div class="sec">Hasil Rapat</div>
       <div class="rp-txt">${t?_rpFormat(t):'<span style="color:var(--tl)">Belum ada isi.</span>'}</div>
-      <div style="display:flex;gap:6px;margin-top:14px;flex-wrap:wrap"><button class="bsm bsm-g" onclick="_rpSimpanGambar('${r.id}',this)">🖼️ Simpan Gambar</button>${adm?`<button class="bsm bsm-o" onclick="_rpOpenForm('${r.id}')">✏️ Edit</button><button class="bsm bsm-r" onclick="_rpDelete('${r.id}',true)">🗑️ Hapus</button>`:''}</div>
+      <div style="display:flex;gap:6px;margin-top:14px;flex-wrap:wrap"><button class="bsm bsm-g" onclick="_rpSimpanGambar('${r.id}',this)">🖼️ Simpan Gambar</button>${ed?`<button class="bsm bsm-o" onclick="_rpOpenForm('${r.id}')">✏️ Edit</button>`:''}${adm?`<button class="bsm bsm-r" onclick="_rpDelete('${r.id}',true)">🗑️ Hapus</button>`:''}</div>
     </div>`;
 }
 function _rpOpenForm(id){
-  if(!_pgIsAdmin()){ showToast('❌ Hanya admin yang boleh mengubah'); return; }
+  if(!_rpCanEdit()){ showToast('❌ Hanya admin / sekretaris yang boleh mengubah'); return; }
   _pgEnsureModals();
   const r=id?_rpList().find(x=>x.id===id):null; _rpEditId=r?r.id:null;
   document.getElementById('moRapatBody').innerHTML=`
@@ -6651,7 +6680,7 @@ function _rpOpenForm(id){
   openModal('moRapat');
 }
 function _rpSave(){
-  if(!_pgIsAdmin()){ showToast('❌ Hanya admin yang boleh mengubah'); return; }
+  if(!_rpCanEdit()){ showToast('❌ Hanya admin / sekretaris yang boleh mengubah'); return; }
   if(!isOnline){ showToast('❌ Tidak ada koneksi — perubahan tidak disimpan'); return; }
   const g=i=>document.getElementById(i).value.trim();
   const judul=g('rp_judul'), tanggal=g('rp_tgl'), tempat=g('rp_tmp'), hasil=g('rp_hasil');
