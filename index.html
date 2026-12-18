@@ -3838,6 +3838,8 @@ function openEditUser(id){
   document.getElementById('eu_name').value=u.name;
   document.getElementById('eu_uname').value=u.username;
   document.getElementById('eu_role').value=u.role||'anggota';
+  // Akun sendiri: role dikunci supaya admin tidak tidak sengaja menurunkan dirinya sendiri
+  document.getElementById('eu_role').disabled=(CU&&id===CU.id);
   const pw=document.getElementById('eu_pass');
   pw.value=u.password||'';
   pw.type='password';
@@ -3854,8 +3856,17 @@ function saveEditUser(){
   const role=document.getElementById('eu_role').value;
   const pass=document.getElementById('eu_pass').value;
   if(!name||!uname){showToast('❌ Nama & username wajib diisi');return;}
-  u.name=name; u.username=uname; u.role=role;
+  if(MEM.users.some(x=>x.id!==u.id&&x.username===uname)){showToast('❌ Username sudah dipakai akun lain');return;}
+  const isSelf=!!(CU&&u.id===CU.id);
+  if(isSelf&&pass&&pass!==u.password&&pass.length<6){showToast('❌ Password baru minimal 6 karakter');return;}
+  u.name=name; u.username=uname; u.role=isSelf?u.role:role;
   if(pass) u.password=pass;
+  if(isSelf){
+    // Samakan data sesi yang sedang login dengan akun yang baru disimpan
+    Object.assign(CU,{name:u.name,username:u.username,password:u.password});
+    try{ sessionStorage.setItem('jmp_cu',JSON.stringify(CU)); }catch(e){}
+    const tb=document.getElementById('tbs'); if(tb) tb.textContent=CU.name;
+  }
   saveMEM(['users']); closeModal('moEditUser'); showToast('✅ Akun berhasil diperbarui!');
   if(curPage==='kelolaAkun') _renderKelolaAkun(); else pgAdmin();
 }
@@ -5144,7 +5155,10 @@ function _renderKelolaAkun(){
             <button class="bsm bsm-o" onclick="openEditUser('${u.id}')">✏️</button>
             ${u.role!=='admin'?`<button class="bsm bsm-r" onclick="hapusAkun('${u.id}')">🗑️</button>`:''}
           </div>`
-        : '<span style="font-size:11px;color:var(--tl)">Anda</span>'
+        : `<div style="display:flex;gap:6px;align-items:center">
+            <span style="font-size:11px;color:var(--tl)">Anda</span>
+            <button class="bsm bsm-o" title="Ganti password saya" onclick="openEditUser('${u.id}')">✏️</button>
+          </div>`
       }
     </div>`).join('');
 
